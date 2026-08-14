@@ -200,5 +200,4 @@ deliberately injected so the anti-gaming engine has something real to catch. Thi
 is stated in the UI, in the API `/meta` response, and in the footer of every
 generated policy brief. Swapping in official published figures is a seed-data
 change, not an engine change.
-#   S e t u 3 6 0  
- 
+#
