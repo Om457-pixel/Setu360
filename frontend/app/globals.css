@@ -1,0 +1,322 @@
+@import "tailwindcss";
+
+@theme {
+  /* Canvas and surfaces */
+  --color-void: #f6f8fc;
+  --color-panel: #f1f5f9;
+  --color-panel-2: #ffffff;
+
+  /* Borders */
+  --color-line: #e6ebf3;
+  --color-line-2: #d6deea;
+  --color-line-3: #b8c4d6;
+
+  /* Type */
+  --color-bright: #0f172a;
+  --color-text: #1e293b;
+  --color-dim: #475569;
+  --color-dim-2: #64748b;
+  --color-dim-3: #94a3b8;
+
+  /* Primary */
+  --color-brand: #1d6ff2;
+  --color-brand-2: #4a8cf7;
+  --color-brand-3: #1554b8;
+
+  /* Sidebar */
+  --color-nav: #0b2545;
+  --color-nav-2: #07182f;
+  --color-nav-line: #1b3a63;
+  --color-nav-text: #b9c7db;
+
+  --font-sans: var(--font-inter), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+html,
+body {
+  background: var(--color-void);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- typography ---------- */
+
+.display {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-bright);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-dim-2);
+}
+
+/* Small section label with a primary dot. */
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-bright);
+}
+.tick::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  flex: none;
+}
+
+/* ---------- surfaces ---------- */
+
+.card {
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.03);
+}
+
+.sheet,
+.sheet-flat {
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+}
+
+/* Soft tinted icon chip used on every stat and quick action. */
+.chip {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex: none;
+}
+
+/* ---------- controls ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.btn-accent {
+  background: var(--color-brand);
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(29 111 242 / 0.35);
+}
+.btn-accent:hover {
+  background: #1559c7;
+}
+
+.btn-ink {
+  background: var(--color-bright);
+  color: #fff;
+}
+.btn-ink:hover {
+  background: #1e293b;
+}
+
+.btn-line {
+  border-color: var(--color-line-2);
+  background: var(--color-panel-2);
+  color: var(--color-text);
+}
+.btn-line:hover {
+  border-color: var(--color-line-3);
+  background: var(--color-panel);
+}
+
+.btn-soft {
+  background: #eff6ff;
+  color: var(--color-brand-3);
+}
+.btn-soft:hover {
+  background: #dbeafe;
+}
+
+.btn-sm {
+  padding: 0.42rem 0.75rem;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.field {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-line-2);
+  border-radius: 9px;
+  color: var(--color-text);
+  padding: 0.5rem 0.7rem;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgb(29 111 242 / 0.12);
+}
+
+.search {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  color: var(--color-text);
+  padding: 0.5rem 0.9rem 0.5rem 2.2rem;
+  width: 100%;
+}
+.search:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgb(29 111 242 / 0.1);
+}
+
+/* ---------- sidebar ---------- */
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-nav-text);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.nav-item:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+.nav-item-active {
+  background: var(--color-brand);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(29 111 242 / 0.4);
+}
+.nav-item-active:hover {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+/* Decorative dot field at the foot of the sidebar. */
+.nav-dots {
+  height: 110px;
+  background-image: radial-gradient(rgb(90 160 255 / 0.35) 1px, transparent 1px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  pointer-events: none;
+}
+
+/* Legacy blueprint ornaments from the previous design are now no-ops. */
+.mk,
+.bk {
+  display: none;
+}
+
+/* ---------- scrollbars ---------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-3) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-2);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-line-3);
+}
+
+/* ---------- leaflet ---------- */
+
+.leaflet-container {
+  background: #eef3fa;
+  font-family: var(--font-sans);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #fff;
+  color: #1e293b;
+  border-radius: 12px;
+  border: 1px solid #e6ebf3;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.leaflet-control-attribution {
+  background: rgb(255 255 255 / 0.9) !important;
+  color: #94a3b8 !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: #1d6ff2 !important;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: riseIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.1s; }
+.d3 { animation-delay: 0.15s; }
+.d4 { animation-delay: 0.2s; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.blink {
+  animation: blink 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .blink {
+    animation: none;
+  }
+}

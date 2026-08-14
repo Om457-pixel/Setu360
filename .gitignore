@@ -1,0 +1,43 @@
+# ---------- Go ----------
+setu360
+setu360.exe
+*.exe
+*.test
+*.out
+
+# ---------- Node / Next.js ----------
+node_modules/
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# ---------- Environment ----------
+# .env.example is committed; real env files are not.
+.env
+.env.local
+.env.*.local
+
+# ---------- LaTeX build artefacts ----------
+# The compiled PDF is committed deliberately: it is the Round 2 deliverable.
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.lot
+docs/*.lof
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.synctex.gz
+
+# ---------- Logs and scratch ----------
+*.log
+t_*.txt
+smoke.ps1
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

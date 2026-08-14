@@ -1,0 +1,994 @@
+% =============================================================================
+%  Setu360 — Prototype Documentation (Round 2 submission)
+%  Compile:  pdflatex -enable-installer Setu360-Prototype-Documentation.tex
+%            (run twice so the table of contents resolves)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=22mm,top=24mm,bottom=24mm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- palette (matches the product) ----------
+\definecolor{accent}{HTML}{F2761B}
+\definecolor{ink}{HTML}{0D0D0B}
+\definecolor{rule}{HTML}{C9C9C1}
+\definecolor{paper}{HTML}{F7F7F5}
+\definecolor{muted}{HTML}{55554F}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{crimson}{HTML}{B91C1C}
+
+% ---------- headings ----------
+\titleformat{\section}{\normalfont\Large\bfseries\color{ink}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{ink}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{muted}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% ---------- header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\small\textbf{Setu360}\ \textcolor{muted}{\textbar\ Prototype Documentation}}
+\fancyhead[R]{\small\textcolor{muted}{Round 2 Submission}}
+\fancyfoot[C]{\small\thepage}
+
+% ---------- helpers ----------
+\newcommand{\rs}{\textrm{Rs}\,}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tick}{\textcolor{accent}{\rule[0.4ex]{0.6em}{0.6em}}\;}
+\captionsetup{font=small,labelfont={bf,color=muted}}
+
+\lstdefinestyle{go}{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{teal},
+  numberstyle=\tiny\color{rule},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{rule},
+  backgroundcolor=\color{paper},
+  showstringspaces=false,
+  language=Go,
+}
+\lstset{style=go}
+
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+
+% =============================================================================
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+
+{\color{accent}\rule{2.2cm}{2.2cm}}\\[1.2cm]
+
+{\Huge\bfseries\color{ink} SETU360}\\[0.35cm]
+{\large\color{muted} An AI-Enabled Development Performance\\ Benchmarking Platform for Urban Local Bodies}\\[1.4cm]
+
+{\color{rule}\rule{\textwidth}{0.8pt}}\\[0.5cm]
+
+\begin{minipage}{0.86\textwidth}
+\centering\normalsize\color{muted}
+India does not lack municipal performance data. It lacks standardisation,
+comparability, and any reason to trust a number a municipality reports about
+itself. Setu360 is the layer that supplies all three.
+\end{minipage}\\[0.5cm]
+
+{\color{rule}\rule{\textwidth}{0.8pt}}\\[1.6cm]
+
+\begin{tabular}{@{}rl@{}}
+\textbf{Submission} & Round 2 --- Prototype Documentation\\[2pt]
+\textbf{Pilot scope} & Maharashtra: 19 urban local bodies\\[2pt]
+\textbf{Indicators} & 25 across 5 sectors, 2019--2025\\[2pt]
+\textbf{Observations} & 3,325 provenance-tagged data points\\[2pt]
+\textbf{Stack} & Go 1.26 (Fiber) + Next.js 16 + TypeScript\\[2pt]
+\textbf{Status} & Working prototype, all engines live\\
+\end{tabular}
+
+\vfill
+
+\begin{minipage}{0.9\textwidth}
+\footnotesize\color{muted}
+\textbf{Data disclosure.} The pilot dataset uses real ULB names, Census 2011
+populations, real coordinates, and indicator definitions, goalposts and source
+attributions that follow MoHUA EoLI/MPI, Swachh Survekshan, AMRUT SLB, UDISE+
+and NHM HMIS conventions. The indicator \emph{values} are calibrated to
+published national ranges for demonstration and are not transcribed from the
+official indices. This is stated in the product UI, in the API
+\code{/meta} response, and in the footer of every generated policy brief.
+\end{minipage}
+
+\end{titlepage}
+
+% ---------------------------------------------------------------- contents
+\tableofcontents
+\newpage
+
+% =============================================================================
+\section{Executive Summary}
+
+Municipal performance in India is measured by at least four separate national
+efforts. The Ministry of Housing and Urban Affairs runs the \textbf{Ease of
+Living Index} (EoLI) and the \textbf{Municipal Performance Index} (MPI). It
+separately runs \textbf{Swachh Survekshan} for sanitation. NITI Aayog runs the
+\textbf{SDG India Index} and its urban variant. Each uses different indicators,
+different survey cycles, different scoring methods, and publishes mostly static
+reports rather than live data.
+
+The consequence is concrete: a municipal commissioner cannot see how their city
+compares to genuinely similar cities, cannot see \emph{why} they are behind, and
+cannot tell whether an improvement reported by a neighbouring city actually
+happened.
+
+Setu360 addresses exactly those three gaps.
+
+\begin{enumerate}
+  \item \textbf{Comparability.} Every indicator is normalised to 0--100 against
+  a published worst case and a policy target, then ranked inside a peer cohort
+  of similar population tier. A ULB is never scored on a utility it does not
+  operate.
+  \item \textbf{Explainability.} The composite score decomposes arithmetically
+  into the indicators that caused it. For Chhatrapati Sambhajinagar, the score
+  of 58.9 resolves to ``Urban Infrastructure is 29.7\% of the gap; average water
+  supply duration alone is 9.2\%, at 6.2 hours per day against a 24-hour
+  target.''
+  \item \textbf{Trust.} Every ULB filing is Ed25519-signed at source, so any
+  later edit breaks verification. Independently, a statistical screen flags
+  implausible movement even when the signature is valid --- including a seeded
+  case where waste processing was reported up 40.7 points in one cycle while
+  sanitation spending moved 5.3\%.
+\end{enumerate}
+
+All of this runs. The prototype is a single Go binary plus a Next.js front end,
+with seven engines operating on an embedded 19-ULB dataset, serving requests in
+0.2--8\,ms. Section~\ref{sec:findings} lists what the engines actually found in
+the pilot data; Section~\ref{sec:limits} states plainly what they cannot yet do.
+
+% =============================================================================
+\section{Problem Statement}
+
+\subsection{The fragmentation is structural, not incidental}
+
+Table~\ref{tab:fragmentation} summarises the existing landscape. The point is
+not that these efforts are poor --- individually they are substantial. The point
+is that no two of them are comparable, and none of them is live.
+
+\begin{table}[h]
+\centering\small
+\caption{The existing measurement landscape}
+\label{tab:fragmentation}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Effort} & \textbf{Owner} & \textbf{Scope} & \textbf{Limitation for a commissioner}\\
+\midrule
+Ease of Living Index & MoHUA & 14 categories, $\sim$50 indicators &
+Periodic, manually compiled, released as a static report\\
+Municipal Performance Index & MoHUA & 5 verticals, $\sim$100 indicators &
+Separate methodology from EoLI; not cross-comparable\\
+Swachh Survekshan & MoHUA & Sanitation only &
+Single-sector silo; heavily self-reported inputs\\
+SDG India / Urban Index & NITI Aayog & SDG goal progress &
+Parallel effort, different cadence and definitions\\
+State ULB dashboards & States & Varies &
+Non-standard; rarely comparable across states\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Three specific failures we set out to fix}
+
+\subsubsection{Failure 1: naive ranking hides more than it reveals}
+
+Municipal benchmarking research consistently notes that comparison requires
+normalising for scope: a city that operates water, sewerage and transit cannot
+be compared raw against one that operates only water. A flat national
+leaderboard therefore penalises small municipal councils for services they are
+not empowered to run.
+
+Our pilot data reproduces this precisely. \textbf{Ratnagiri Municipal Council}
+ranks 10\textsuperscript{th} of 19 on raw composite score, which reads as
+mediocre. Ranked inside its own population tier it is \textbf{1\textsuperscript{st}
+of 3}, with a peer index of 65.5 against a cohort mean of 50. The raw rank is
+an artefact of size, not performance.
+
+\subsubsection{Failure 2: a composite score conceals sub-indicator failure}
+
+Independent analyses of EoLI results have flagged that strong composite scores
+can coexist with serious sub-indicator problems --- for instance high
+quality-of-life scores alongside poor WASH performance or high crime against
+women. If a platform reports only a rank, those problems stay invisible.
+
+Our pilot reproduces this too. \textbf{Pune} scores 78.7 and ranks
+3\textsuperscript{rd} of 19. Its non-revenue water sits at 42.6\%, which is the
+\textbf{0\textsuperscript{th} percentile of its cohort} --- the worst of the eight
+million-plus corporations. A headline rank would bury that entirely.
+
+\subsubsection{Failure 3: self-reported data is gameable, and nothing checks it}
+
+Several inputs to existing indices are ULB self-declarations. Nothing in the
+current architecture makes a false declaration detectable or attributable.
+
+% =============================================================================
+\section{Solution Architecture}
+
+Setu360 is a three-layer system implemented as a single deployable Go binary
+plus a Next.js front end.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=rule,fill=paper,minimum height=8mm,align=center,inner sep=4pt},
+  eng/.style={draw=rule,fill=white,minimum height=7.5mm,minimum width=22mm,align=center,inner sep=3pt},
+  lay/.style={draw=accent,thick,fill=white,minimum height=8mm,align=center,inner sep=4pt},
+  ar/.style={-{Stealth[length=4pt]},draw=muted},
+  node distance=3.5mm,
+]
+
+% experience layer
+\node[lay,minimum width=150mm] (ui) {\textbf{Experience layer} --- Next.js 16 + TypeScript
+\;\textbar\; dashboard, ULB scorecard, map, compare, funds, integrity workbench, copilot, policy brief};
+
+% api
+\node[box,minimum width=150mm,below=of ui] (api) {\textbf{API} --- Go 1.26 + Fiber, 21 REST endpoints, CORS, single binary};
+
+% engines
+\node[eng,below left=8mm and 46mm of api.south] (e1) {\textbf{scoring}\\normalisation,\\cohorts, attribution};
+\node[eng,right=of e1] (e2) {\textbf{anomaly}\\anti-gaming\\screen};
+\node[eng,right=of e2] (e3) {\textbf{forecast}\\OLS vs peer-\\median trend};
+\node[eng,right=of e3] (e4) {\textbf{funds}\\spend-to-outcome\\correlation};
+\node[eng,below=6mm of e1] (e5) {\textbf{integrity}\\Ed25519 sign\\ + verify};
+\node[eng,right=of e5] (e6) {\textbf{copilot}\\NL routing\\ + citations};
+\node[eng,right=of e6] (e7) {\textbf{report}\\policy brief\\(HTML/PDF)};
+\node[eng,right=of e7,draw=none,fill=none] (elabel) {\textcolor{muted}{7 engines,}\\\textcolor{muted}{pure functions}};
+
+% data layer
+\node[box,minimum width=150mm,below=6mm of e5.south west,anchor=north west] (data)
+  {\textbf{Data layer} --- provenance-tagged store: 19 ULBs $\times$ 25 indicators $\times$ 7 years = 3,325 observations, plus scheme flows};
+
+\node[box,minimum width=150mm,below=of data,draw=rule,fill=paper] (src)
+  {\textcolor{muted}{Ingestion targets (roadmap): data.gov.in \textbar\ IUDX \textbar\ Swachh MIS \textbar\ AMRUT SLB \textbar\ UDISE+ \textbar\ NHM HMIS \textbar\ satellite proxies}};
+
+\draw[ar] (ui) -- (api);
+\draw[ar] (api.south) -- ++(0,-3mm) -| (e2.north);
+\draw[ar] (api.south) -- ++(0,-3mm) -| (e3.north);
+\draw[ar] (data.north) -- ++(0,3mm) -| (e5.south);
+\draw[ar] (src) -- (data);
+\end{tikzpicture}
+\caption{Setu360 system architecture. Every engine is a pure function of the
+immutable data layer, which is why all derived values can be precomputed and
+cached at start-up (Section~\ref{sec:perf}).}
+\end{figure}
+
+\subsection{Why a single binary}
+
+The prototype deliberately embeds its dataset rather than requiring PostgreSQL.
+A demonstration that cannot fail on a missing dependency is worth more than one
+that shows a production topology. The store sits behind a narrow interface
+(\code{data.Get()}, \code{Value()}, \code{Series()}), so replacing it with
+PostgreSQL + PostGIS + pgvector is a driver change, not a rewrite.
+
+\begin{table}[h]
+\centering\small
+\caption{Prototype versus production data topology}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Concern} & \textbf{Prototype} & \textbf{Production path}\\
+\midrule
+Structured KPIs & Embedded Go store & PostgreSQL\\
+Geography & ULB centroids (points) & PostGIS with ULB boundary polygons\\
+Copilot retrieval & Deterministic intent routing & pgvector embeddings + routing\\
+Caching & \code{sync.Once} precompute & Redis, with invalidation on ingest\\
+Signing keys & Deterministic demo keyring & Keys generated inside each ULB's environment\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Scoring Methodology}
+\label{sec:scoring}
+
+The scoring engine is deliberately interpretable. Every number in the product
+can be recomputed by hand from published references. There is no black box.
+
+\subsection{Step 1: goalpost normalisation}
+
+Each indicator $i$ is defined with a worst-case reference $w_i$ and a policy
+target $t_i$. A raw value $v$ maps to a 0--100 score:
+
+\begin{equation}
+s_i(v) = \mathrm{clamp}\!\left(100 \cdot \frac{v - w_i}{t_i - w_i},\; 0,\; 100\right)
+\end{equation}
+
+Because $t_i < w_i$ when lower values are better, a single formula handles both
+directions. Non-revenue water, for example, uses $w = 60\%$ and $t = 15\%$, so
+Pune's 42.6\% yields $s = 100 \cdot (42.6 - 60)/(15 - 60) = 38.7$.
+
+\subsection{Step 2: service-scope normalisation}
+
+Let $S_m$ be the set of utilities ULB $m$ actually operates, and let
+$\mathrm{req}(i)$ be the utility indicator $i$ presupposes. The applicable set
+is
+\begin{equation}
+A_m = \{\, i : \mathrm{req}(i) = \varnothing \;\lor\; \mathrm{req}(i) \in S_m \,\}
+\end{equation}
+and indicator weights are renormalised within each sector $c$ over $A_m$ only:
+\begin{equation}
+\hat{\omega}_{i,m} = \frac{\omega_i}{\sum_{j \in A_m \cap c} \omega_j}
+\end{equation}
+
+Sector weights are then renormalised over the sectors that retain at least one
+applicable indicator. In the pilot this removes 25 of 475 ULB-indicator pairs.
+Ratnagiri, for instance, is not scored on sewerage network coverage, sewage
+treated, or public transport trips per capita, because it operates none of them.
+
+\subsection{Step 3: sector and composite scores}
+
+\begin{equation}
+S_{m,c,y} = \sum_{i \in A_m \cap c} \hat{\omega}_{i,m} \cdot s_i(v_{m,i,y})
+\qquad
+C_{m,y} = \sum_{c} \hat{W}_{c,m} \cdot S_{m,c,y}
+\end{equation}
+
+Sector weights $W_c$ are 0.22 sanitation, 0.20 healthcare, 0.18 education,
+0.22 infrastructure, 0.18 governance, mirroring the emphasis of MPI verticals.
+
+\subsection{Step 4: peer-cohort standardisation}
+
+Ranks are computed inside a cohort $P_m$ of ULBs in the same state and
+population tier. Alongside the absolute score we report a standardised peer
+index with cohort mean 50 and standard deviation 15:
+\begin{equation}
+Z_{m,y} = \mathrm{clamp}\!\left(50 + 15 \cdot \frac{C_{m,y} - \mu_{P_m,y}}{\sigma_{P_m,y}},\; 0,\; 100\right)
+\end{equation}
+
+Both numbers are always shown. The absolute score answers ``how far from the
+policy target'', the peer index answers ``how far from comparable peers''.
+
+\subsection{Step 5: uncertainty from provenance}
+
+Every observation carries a provenance class with an associated uncertainty in
+score points (Table~\ref{tab:prov}). The composite band is the weight-weighted
+sum, treated as correlated rather than independent, which is the conservative
+choice:
+\begin{equation}
+\varepsilon_{m,y} = \sum_{c} \hat{W}_{c,m} \sum_{i \in A_m \cap c} \hat{\omega}_{i,m} \cdot u(\pi_{m,i,y})
+\end{equation}
+
+\begin{table}[h]
+\centering\small
+\caption{Provenance classes and their uncertainty contribution}
+\label{tab:prov}
+\begin{tabularx}{\textwidth}{@{}l c X@{}}
+\toprule
+\textbf{Class} & \textbf{$u$ (points)} & \textbf{Meaning}\\
+\midrule
+Published & 1.0 & Transcribed from a published index or audited return\\
+Proxy-verified & 2.0 & Self-reported but corroborated against sensor, satellite or citizen signal\\
+Self-reported & 3.5 & Filed by the ULB and signed, but not independently corroborated\\
+Modelled & 5.0 & Estimated because no current survey exists\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Confidence is labelled High below 2.5 points, Medium below 4.0, Low otherwise.
+Chhatrapati Sambhajinagar reports $58.9$ with a band of $55.3$--$62.5$, giving
+Medium confidence.
+
+\subsection{Step 6: gap attribution --- the part officials actually use}
+
+The points forgone by indicator $i$ are
+\begin{equation}
+L_{i} = \bigl(100 - s_i(v)\bigr) \cdot \hat{\omega}_{i,m} \cdot \hat{W}_{c,m},
+\qquad
+\text{share}_i = \frac{L_i}{\sum_j L_j}
+\end{equation}
+
+Because attribution is exact and additive, shares sum to 100\% across
+indicators and can be aggregated to sector level. This turns a rank into a work
+order. Table~\ref{tab:csmc} is the real output for Chhatrapati Sambhajinagar.
+
+\begin{table}[h]
+\centering\small
+\caption{Gap attribution for Chhatrapati Sambhajinagar, 2025 (live engine output)}
+\label{tab:csmc}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textbf{Sector} & \textbf{Score} & \textbf{Cohort median} & \textbf{Share of gap}\\
+\midrule
+Urban Infrastructure & 44.7 & 71.3 & 29.7\%\\
+Healthcare Access & 60.7 & 75.0 & 19.0\%\\
+Governance \& Finance & 57.4 & 76.4 & 18.7\%\\
+Sanitation \& Waste & 65.3 & 75.1 & 18.5\%\\
+Education & 67.8 & 79.2 & 14.1\%\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Largest single indicators}}\\
+Average water supply duration & \multicolumn{2}{r}{6.2 hours/day} & 9.2\%\\
+Surfaced share of road network & \multicolumn{2}{r}{70.3\%} & 7.3\%\\
+Households with metered piped water & \multicolumn{2}{r}{70.5\%} & 7.3\%\\
+Non-revenue water & \multicolumn{2}{r}{34.6\%} & 5.8\%\\
+Door-to-door waste collection coverage & \multicolumn{2}{r}{72.6\%} & 4.9\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Step 7: masked-problem detection}
+
+A ULB whose composite is at or above the state median is additionally screened
+for indicators in the bottom 30\textsuperscript{th} cohort percentile with a
+score below 55. These are surfaced as \emph{masked problems} --- the failure
+mode identified in Section~\ref{sec:scoring} is thereby made explicit rather
+than left to the reader. Pune's non-revenue water is the pilot's clearest case.
+
+% =============================================================================
+\section{Data Integrity Layer}
+
+Two independent defences sit between a filing and a score. They catch different
+things, and both are necessary.
+
+\subsection{Defence 1: cryptographic attribution}
+
+Each ULB holds an Ed25519 keypair. The signed document is a canonical JSON
+payload --- ULB identifier, sector, year, sorted indicator values, and a
+certification declaration. The ULB signs the SHA-256 digest:
+\begin{equation}
+\sigma = \mathrm{Sign}_{sk_m}\bigl(\mathrm{SHA256}(\mathrm{canonical}(payload))\bigr)
+\end{equation}
+
+Canonical ordering matters: the digest must be reproducible byte-for-byte by any
+verifier. The prototype holds 190 signed submissions across 19 registered keys.
+
+The integrity workbench in the UI lets a judge edit a signed payload in the
+browser and re-verify. The digest changes, the signature fails, and the platform
+reports \code{TAMPER DETECTED} with both digests displayed. This is a live
+demonstration, not a claim.
+
+Signing sits behind an interface, so migration to ML-DSA (Dilithium) for
+post-quantum readiness is a key-rotation exercise rather than a rewrite.
+
+\subsection{Defence 2: statistical screening}
+
+A correctly signed number can still be false. Every ULB-indicator series is
+screened by three heuristics. In the pilot, 475 series are screened and 4 flags
+raised across 3 ULBs.
+
+\subsubsection{Improbable jump}
+
+For deltas $d_k = v_k - v_{k-1}$, the plausible band combines an indicator-level
+volatility prior with the robust spread of that ULB's own history, so a
+genuinely volatile series is not punished for being volatile:
+\begin{equation}
+B = \max\bigl(2.2\,\nu_i,\; 3 \cdot 1.4826\,\mathrm{MAD}(d)\bigr)
+\end{equation}
+A flag is raised when $|d_k| > B$, with severity scaled by $|d_k|/B$ and
+escalated when the value is self-reported.
+
+\subsubsection{Capital-expenditure mismatch}
+
+For capital-intensive indicators --- waste processing capacity, sewerage
+coverage, sewage treated, piped water, hospital beds --- an increase is
+cross-checked against actual scheme utilisation in that sector and year. A gain
+with no matching expenditure is escalated to high severity, because commissioned
+capacity cannot appear without being paid for.
+
+This produced the pilot's headline finding. Chhatrapati Sambhajinagar reported
+municipal solid waste scientifically processed rising \textbf{40.7 percentage
+points in one cycle} (2024) against a plausible band of $\pm 17.6$ --- $2.3\times$
+the band --- while sanitation scheme utilisation changed only \textbf{+5.3\%}.
+The engine additionally notes that the jump coincides with the series switching
+from published audit to ULB self-reporting, and recommends physical verification
+of commissioned capacity before the value enters any ranking.
+
+\subsubsection{Zero variance}
+
+A self-reported series filed with an identical value for four or more
+consecutive cycles is flagged as unmeasured. Real service metrics do not hold
+constant to the decimal. Chandrapur's ``citizen services available fully
+online'' was filed as exactly 44.0\% for four cycles and is flagged accordingly,
+with the recommendation to exclude it from scoring or replace it with an
+independent proxy.
+
+\begin{table}[h]
+\centering\small
+\caption{Integrity flags raised in the pilot dataset (live engine output)}
+\begin{tabularx}{\textwidth}{@{}l l X r r@{}}
+\toprule
+\textbf{Severity} & \textbf{ULB} & \textbf{Indicator} & \textbf{Movement} & \textbf{Band}\\
+\midrule
+\textcolor{crimson}{\textbf{High}} & Ch. Sambhajinagar & MSW scientifically processed (2024), capex mismatch & $+40.7$ & $\pm17.6$\\
+Medium & Jalgaon & Grievances closed within SLA (2024), improbable jump & $+33.7$ & $\pm17.6$\\
+Medium & Jalgaon & Grievances closed within SLA (2025), improbable jump & $-33.3$ & $\pm17.6$\\
+Medium & Chandrapur & Citizen services online (2025), zero variance & $0.0$ & $\pm10.0$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Defence 3: independent proxy corroboration}
+
+Where feasible, self-reported values are cross-checked against signals the ULB
+does not control: weighbridge telemetry on an IUDX feed for waste processing,
+district-metered-area sensor logs for water supply and non-revenue water, AFCS
+ticketing for transit ridership, and geotagged citizen reports for collection
+coverage. Corroboration lowers the uncertainty contribution from 3.5 to 2.0
+points, so it improves confidence rather than the score itself --- an important
+distinction, since corroboration should not reward a ULB, only make its number
+more believable.
+
+Across the pilot window, 1,511 of 3,150 scored inputs are published and 26 are
+proxy-corroborated, giving 48.8\% corroboration overall. In the current cycle
+(2025) corroboration is only 2.9\%, because the newest year is always
+self-reported until the official index catches up. Both figures are reported
+side by side; presenting only the current cycle would be misleading.
+
+% =============================================================================
+\section{Forecasting}
+
+The platform projects each trajectory three years forward using ordinary least
+squares on the 2019--2025 series, with a prediction band widened by projection
+distance:
+\begin{equation}
+\hat{C}_{y} = \beta y + \alpha,
+\qquad
+\text{band} = \pm 1.96\,\hat{\sigma}\sqrt{1 + h/n}
+\end{equation}
+
+The important design decision is the comparison baseline. ``Falling behind''
+is evaluated against the \emph{peer median's own fitted trend}, not a static
+threshold --- because peers are improving too, and a ULB can improve while
+still losing ground. Five verdicts are produced: outpacing, on track, falling
+behind, declining, and early warning.
+
+In the pilot, 12 ULB-sector trajectories are heading the wrong way relative to
+their cohort. The clearest is \textbf{Solapur education}: declining at
+$-0.74$ points per year ($R^2 = 0.53$) from 52.1 today to a projected 49.4 by
+2028, while its cohort median rises from 72.7 to 75.9. The gap roughly doubles.
+
+% =============================================================================
+\section{Fund-to-Outcome Correlation}
+
+Scheme money is overlaid on measured indicator movement, so the question stops
+being ``who spent the most'' and becomes ``who converted spending into
+outcomes''. Efficiency is measured as score points gained per crore utilised per
+lakh population, ranked \emph{within} each scheme so schemes of different sizes
+are never compared head to head.
+
+\begin{table}[h]
+\centering\small
+\caption{Spend-to-outcome correlation across 19 ULBs, 2019--2025 (live engine output)}
+\begin{tabularx}{\textwidth}{@{}l r r X@{}}
+\toprule
+\textbf{Sector} & \textbf{Pearson $r$} & \textbf{$n$} & \textbf{Reading}\\
+\midrule
+Governance \& Finance & $+0.24$ & 16 & Weak positive link\\
+Sanitation \& Waste & $+0.17$ & 19 & Weak positive; delivery capacity is the binding constraint\\
+Healthcare Access & $+0.07$ & 19 & No detectable link between money released and outcomes\\
+Education & $-0.08$ & 19 & No detectable link\\
+Urban Infrastructure & $-0.29$ & 19 & \textcolor{crimson}{Inverse: the biggest spenders are moving least}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The engine then produces the two lists a state secretary can act on:
+
+\begin{itemize}
+  \item \textbf{Replicate:} Nashik (SBM-U 2.0), Kolhapur (AMRUT 2.0), Nagpur
+  (SBM-U 2.0), Thane and Nashik (NUHM) --- high conversion of money into
+  measured movement.
+  \item \textbf{Audit:} Latur under AMRUT 2.0, SBM-U 2.0 and Smart Cities
+  Mission; Sangli-Miraj-Kupwad and Pune under their respective windows ---
+  bottom-quartile conversion despite high utilisation. Latur utilised
+  \rs 278 crore under AMRUT 2.0 (\rs 7,273 per resident) for $+4.2$ points of
+  movement on Urban Infrastructure.
+\end{itemize}
+
+A negative infrastructure correlation is exactly the kind of finding a static
+PDF cannot surface, and it points at delivery capacity rather than allocation.
+
+% =============================================================================
+\section{Natural-Language Copilot}
+
+The copilot answers questions in plain English, but its design premise is that
+\textbf{a language model must never produce a number}.
+
+\subsection{Routing, not generation}
+
+Each question is classified by intent and routed to the engine that owns the
+answer: scoring for gap attribution and leaderboards, anomaly for integrity
+questions, forecast for trajectory questions, funds for spend questions. ULB
+names are resolved through an alias table that handles abbreviations and
+renamings (\code{aurangabad} and \code{sambhajinagar} both resolve to
+\code{mh-csmc}; \code{ahmednagar} to \code{ahilyanagar}). Sector and population
+tier are extracted from keyword sets.
+
+The engine then composes the answer from its own computed values, attaches
+citations naming the indicator, source and provenance, and suggests follow-ups.
+
+\subsection{Optional LLM phrasing, strictly bounded}
+
+If an Anthropic API key is configured, the retrieved facts are passed to Claude
+with a system prompt that permits rewriting for a non-technical official but
+forbids introducing, re-rounding or extrapolating any figure. On any failure ---
+missing key, network error, non-200 response --- the deterministic answer is
+returned unchanged. The UI labels which path produced the text.
+
+\subsection{Verified query set}
+
+Seven representative queries were verified against the live engines, covering
+every intent branch: gap attribution, cohort leaderboard, sector comparison,
+early warning, fund inefficiency, integrity screening, and single-ULB profile.
+All seven route correctly and return grounded figures.
+
+% =============================================================================
+\section{Policy Brief Generation}
+
+A brief is generated on demand per ULB as structured JSON and as print-ready
+A4 HTML. It contains the score with its uncertainty band, cohort and state
+ranks, sector scorecard, gap attribution, masked problems, strengths, scheme
+conversion, integrity flags, and a data-provenance footer.
+
+Its most useful section is the one that converts each gap into a funding route.
+The top three gaps are mapped to the specific scheme window that can close them
+--- SBM-U 2.0's solid waste component, AMRUT 2.0's non-revenue-water reduction,
+NUHM's urban health and wellness centres, Samagra Shiksha's retention grants, or
+NUDM reference applications for e-governance --- each with a concrete
+recommended action. This is the difference between reporting a gap and filing
+for the money to close it.
+
+% =============================================================================
+\section{Implementation}
+
+\subsection{Repository layout}
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize]
+setu360/
+  backend/                     Go 1.26, single binary, no external services
+    main.go                    Fiber app, 21 REST endpoints, cache warm-up
+    internal/model/            Domain types, provenance and uncertainty
+    internal/data/             Seed store, indicator goalposts, scheme flows
+    internal/scoring/          Normalisation, cohorts, attribution, cache
+    internal/anomaly/          Anti-gaming screen (3 heuristics)
+    internal/forecast/         OLS projection vs peer-median trend
+    internal/funds/            Spend-to-outcome correlation
+    internal/integrity/        Ed25519 signing and verification
+    internal/copilot/          Intent routing, citations, optional LLM
+    internal/report/           Policy brief (JSON + print-ready HTML)
+  frontend/                    Next.js 16, TypeScript, Tailwind 4
+    app/                       Landing, dashboard, ULB, map, compare,
+                               funds, integrity, copilot
+    components/                Shell, ui primitives, charts, map
+    lib/                       Typed API client, formatting, palette
+\end{lstlisting}
+
+\subsection{API surface}
+
+% longtable has no X column type, so the description column is fixed-width.
+\begin{longtable}{@{}l l p{0.52\textwidth}@{}}
+\caption{REST API (all responses JSON unless noted)}\\
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose}\\
+\midrule
+\endhead
+GET & \code{/api/health} & Liveness, dataset counts, LLM availability\\
+GET & \code{/api/meta} & Sectors, indicators, goalposts, methodology, provenance note\\
+GET & \code{/api/overview} & State KPIs, sector medians, cohorts, leaderboard, data quality\\
+GET & \code{/api/municipalities} & All ULBs with composite and uncertainty\\
+GET & \code{/api/municipalities/:id} & Full assessment, forecast, anomalies, funds, signing key\\
+GET & \code{/api/leaderboard} & Ranking, filterable by sector and population tier\\
+POST & \code{/api/compare} & 2--10 ULBs with sector spread analysis\\
+GET & \code{/api/trends/:id} & Composite and sector series; single indicator with provenance\\
+GET & \code{/api/forecast/:id} & OLS projection with band and verdict\\
+GET & \code{/api/early-warnings} & All trajectories losing ground on their cohort\\
+GET & \code{/api/anomalies} & Integrity flags with summary, filterable\\
+GET & \code{/api/funds} & Correlation analysis, replicate and audit lists\\
+GET & \code{/api/geojson} & ULB centroids with all scores as feature properties\\
+GET & \code{/api/integrity/submissions} & Signed submissions and chain statistics\\
+GET & \code{/api/integrity/stats} & Algorithm, registered keys, PQC target\\
+POST & \code{/api/integrity/verify} & Verify a submission, optionally against a tampered payload\\
+GET & \code{/api/copilot/suggestions} & Starter prompts and LLM availability\\
+POST & \code{/api/copilot} & Grounded natural-language answer with citations\\
+GET & \code{/api/report/:id} & Policy brief as structured JSON\\
+GET & \code{/api/report/:id/html} & Policy brief as print-ready A4 HTML\\
+\bottomrule
+\end{longtable}
+
+\subsection{Running the prototype}
+
+Two processes, no database, no container runtime:
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize]
+# Terminal 1 - Go API on :8787
+cd setu360/backend
+$env:PORT=8787
+go run .
+
+# Terminal 2 - Next.js UI on :3000
+cd setu360/frontend
+npm install
+npm run dev
+\end{lstlisting}
+
+Setting \code{ANTHROPIC\_API\_KEY} before starting the backend enables LLM
+phrasing in the copilot; without it every engine still answers in full.
+
+% =============================================================================
+\section{Interface Design}
+
+The interface is presented as a technical drawing rather than a dashboard skin:
+paper background, visible blueprint rules structuring each section, orange
+registration squares at panel corners, draftsman's brackets around key panels,
+square corners throughout, and no soft shadows. Headline type is a squared
+techno face; everything else is monospace. Both fonts are self-hosted, so the
+product makes no runtime font requests.
+
+One rule governs colour, and it is worth stating because it is easy to get
+wrong: \textbf{orange means action, never performance}. Buttons, markers, active
+navigation and alerts are orange. Scores use an entirely separate
+teal--olive--gold--burnt--red ramp. If orange did both, a mid-table score would
+read as a call to action.
+
+The copilot screen is a two-column console. The conversation occupies the left;
+a persistent right rail shows which of the four engines answered, the sources
+cited by the most recent answer, and the dataset scope the copilot is permitted
+to speak about. Its empty state is a prompt library grouped by engine, so the
+routing behaviour is legible before anything is asked.
+
+% =============================================================================
+\section{Performance and Verification}
+\label{sec:perf}
+
+\subsection{An algorithmic defect found and fixed}
+
+Ranking is inherently nested: ranking one ULB requires scoring its whole cohort,
+and the leaderboard does that for every ULB. The first implementation recomputed
+these values on every call. Two paths were pathological:
+
+\begin{itemize}
+  \item \code{anomaly.ScanMunicipality} re-screened all 475 series on every
+  call, and the map endpoint called it once per ULB --- \textbf{9,025 series
+  screenings per request} instead of 475.
+  \item \code{funds.ForMunicipality} recomputed the entire cross-ULB correlation
+  analysis to return one ULB's rows.
+\end{itemize}
+
+Because every engine is a pure function of an immutable dataset, the correct fix
+is precomputation. Indicator weights, sector weights, all 665 sector scores, all
+133 composites and all cohorts are built once at start-up; the anomaly screen and
+fund analysis are computed once and indexed by ULB; projections are memoised per
+ULB-scope pair. Engine warm-up takes \textbf{10--12\,ms} and is completed before
+the server accepts traffic, so the first dashboard load is as fast as the
+hundredth.
+
+\subsection{Measured latency}
+
+\begin{table}[h]
+\centering\small
+\caption{Endpoint latency, median of 10 runs, measured with a thin HTTP client}
+\begin{tabular}{@{}l r l r@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Median} & \textbf{Endpoint} & \textbf{Median}\\
+\midrule
+\code{/api/health} & 0.3\,ms & \code{/api/anomalies} & 0.2\,ms\\
+\code{/api/overview} & 8.2\,ms & \code{/api/funds} & 0.9\,ms\\
+\code{/api/geojson} & 7.1\,ms & \code{/api/early-warnings} & 0.3\,ms\\
+\code{/api/municipalities/:id} & 0.9\,ms & \code{/api/report/:id} & 0.9\,ms\\
+\code{/api/leaderboard} & 0.6\,ms & \code{POST /api/copilot} & $<$1\,ms\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A measurement caveat worth recording: an initial attempt using PowerShell's
+\code{Invoke-WebRequest} reported 700--900\,ms for endpoints including
+\code{/api/health}, which performs almost no work. That overhead was the client's,
+not the server's. The figures above use a thin \code{HttpClient} and agree with
+the server's own request log.
+
+\subsection{Verification performed}
+
+\begin{itemize}
+  \item \code{go build ./...} and \code{go vet ./...} --- clean.
+  \item \code{next build} --- TypeScript type-check passes; all 9 routes
+  prerender; 18 font files self-hosted.
+  \item All 21 API endpoints return HTTP 200 with well-formed payloads.
+  \item Signature verification returns \code{VERIFIED} for an unmodified
+  payload and \code{TAMPER DETECTED} for a modified one.
+  \item All 7 representative copilot queries route to the correct engine and
+  return grounded figures.
+  \item Language-server diagnostics --- clean across all source files.
+\end{itemize}
+
+% =============================================================================
+\section{Findings from the Pilot Dataset}
+\label{sec:findings}
+
+These are outputs of the running engines, not illustrations.
+
+\begin{enumerate}
+  \item \textbf{Raw ranks mislead.} Ratnagiri is 10\textsuperscript{th} of 19
+  overall and 1\textsuperscript{st} of 3 in its own population tier (peer index
+  65.5). Conversely Jalgaon is 13\textsuperscript{th} overall but
+  1\textsuperscript{st} in the 1--5 lakh cohort (peer index 68.8).
+
+  \item \textbf{Composites conceal failures.} Pune ranks 3\textsuperscript{rd}
+  with 78.7, yet its non-revenue water (42.6\%) is the worst in its cohort at the
+  0\textsuperscript{th} percentile. Flagged as a masked problem.
+
+  \item \textbf{Reported gains do not always exist.} Chhatrapati Sambhajinagar's
+  waste-processing jump of $+40.7$ points against $+5.3\%$ spending is flagged
+  high severity for physical verification.
+
+  \item \textbf{Money is not the binding constraint in infrastructure.} Pearson
+  $r = -0.29$ between per-capita utilisation and score movement: the biggest
+  spenders moved least.
+
+  \item \textbf{Improving is not the same as keeping up.} 12 ULB-sector
+  trajectories lose ground on their cohort. Solapur education declines
+  $-0.74$/year while its cohort median rises.
+
+  \item \textbf{Cohort structure is stark.} Mean composite falls from 74.7 in
+  the million-plus tier to 54.4 in the 1--5 lakh tier. Comparing across those
+  tiers without normalisation is meaningless.
+\end{enumerate}
+
+% =============================================================================
+\section{Limitations}
+\label{sec:limits}
+
+Stated plainly, because a prototype that overstates itself is worth less than
+one that does not.
+
+\begin{itemize}
+  \item \textbf{Indicator values are calibrated, not official.} Names,
+  populations, coordinates, indicator definitions, goalposts and source
+  attributions are real; the values are synthesised to sit inside published
+  national ranges. Three anomalies are deliberately injected so the screen has
+  something genuine to catch. Replacing the seed with official figures is a
+  change to one file and touches no engine.
+  \item \textbf{One state, 19 ULBs.} Cohorts are consequently small --- the
+  smallest has three members --- which makes the standardised peer index noisy
+  at tier boundaries.
+  \item \textbf{Geography is point-based.} The map uses ULB centroids. A true
+  choropleth needs boundary polygons from PostGIS.
+  \item \textbf{Sector weights are a policy choice.} They mirror MPI emphasis
+  but are not derived from evidence. They should be set by the tier of government
+  that owns the index, and the platform should expose them as configuration.
+  \item \textbf{Forecasts are linear.} OLS on seven annual points is
+  appropriate for a prototype and honest about its band, but it cannot capture
+  step changes from newly commissioned infrastructure.
+  \item \textbf{No live ingestion yet.} Connectors to data.gov.in and IUDX are
+  designed but not implemented.
+  \item \textbf{No authentication.} The prototype API is unauthenticated and
+  intended for local demonstration only. Any deployment beyond a demo requires
+  role-based access control, since the platform is designed for three distinct
+  roles with different visibility.
+\end{itemize}
+
+% =============================================================================
+\section{Roadmap}
+
+\begin{table}[h]
+\centering\small
+\caption{Development roadmap beyond the prototype}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Phase} & \textbf{Work}\\
+\midrule
+Near term & PostgreSQL + PostGIS + pgvector migration; role-based access control;
+ULB boundary polygons; configurable sector weights\\
+Ingestion & Connectors for data.gov.in and the India Urban Data Exchange (IUDX);
+Swachh MIS, AMRUT SLB, UDISE+ and HMIS adapters\\
+Corroboration & Satellite proxy layer --- night-time lights as economic-activity
+proxy, green cover, air quality; expanded sensor cross-checks\\
+Citizen loop & Flutter application for geotagged civic reporting, feeding a
+citizen perception score that sits beside official data\\
+Federation & Multi-tenant deployment where each state owns its instance and
+controls what it publishes upward to a national aggregate\\
+Cryptography & Rotation from Ed25519 to ML-DSA (Dilithium) for post-quantum
+readiness\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The federation phase is the politically necessary one. A national ranking cannot
+be imposed on states that do not control their own instance, and any design that
+ignores this will not be adopted regardless of technical merit.
+
+% =============================================================================
+\section{Mapping to Expected Outcomes}
+
+\begin{table}[h]
+\centering\small
+\caption{Problem-statement outcomes and how the prototype delivers them}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Expected outcome} & \textbf{Delivered by}\\
+\midrule
+Standardised benchmarking & Goalpost normalisation, service-scope normalisation
+and peer-cohort standardisation, all computed live\\
+Improved governance & Ed25519 attribution of every filing plus a three-heuristic
+anti-gaming screen; scoring is fully auditable by hand\\
+Better policy planning & Fund-to-outcome correlation and three-year trajectory
+projection against a moving peer baseline\\
+Identification of development gaps & Exact additive gap attribution to indicator
+level, plus explicit masked-problem detection\\
+Data-driven decisions & Grounded natural-language copilot and one-click policy
+briefs that map each gap to the scheme window that funds it\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Brand and Identity}
+
+The wordmark is an orange square with a white centre dot, set beside
+``Setu360''. \emph{Setu} is Hindi for \emph{bridge}; the square is the
+registration mark used throughout the interface, and the centre dot reads as
+both a data point and the node a bridge connects. The mark is deliberately
+geometric and reproducible at 16\,px, since it appears in a navigation bar and
+in the header of every generated brief.
+
+Primary colour is \textcolor{accent}{\textbf{\#F2761B}}; ink is \#0D0D0B; paper
+is \#EEEEEB. The full design token set lives in
+\code{frontend/app/globals.css}.
+
+% =============================================================================
+\section{References}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \item Ministry of Housing and Urban Affairs, \textit{Ease of Living Index} ---
+  assessment framework across quality of life, economic ability and
+  sustainability.
+  \item Ministry of Housing and Urban Affairs, \textit{Municipal Performance
+  Index} --- five verticals covering services, finance, planning, technology and
+  governance.
+  \item Ministry of Housing and Urban Affairs, \textit{Swachh Survekshan} ---
+  annual sanitation and cleanliness survey of urban local bodies.
+  \item NITI Aayog, \textit{SDG India Index} and \textit{SDG Urban Index}.
+  \item Ministry of Housing and Urban Affairs, \textit{AMRUT} service level
+  benchmarks for water supply, sewerage and non-revenue water.
+  \item Ministry of Education, \textit{UDISE+} --- unified district information
+  system for education.
+  \item National Health Mission, \textit{HMIS} --- health management information
+  system.
+  \item \textit{India Urban Data Exchange} (IUDX) --- MoHUA-backed Smart Cities
+  data-sharing platform.
+  \item Open Government Data Platform India, \code{data.gov.in}.
+\end{enumerate}
+
+\vspace{1em}
+\noindent\textcolor{rule}{\rule{\textwidth}{0.6pt}}
+
+\vspace{0.6em}
+\noindent\footnotesize\textcolor{muted}{%
+Researched against MoHUA's Ease of Living Index and Municipal Performance Index,
+Swachh Survekshan, NITI Aayog's SDG India Index and SDG Urban Dashboard, and the
+India Urban Data Exchange. Index cycles and API availability should be
+re-verified against the source portals at the time of any deployment, as
+government portals update periodically.}
+
+\end{document}
