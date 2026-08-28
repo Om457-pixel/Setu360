@@ -72,7 +72,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open the deployed application at <https://frontend-ashen-two-29.vercel.app>.
 
 Optional: set `ANTHROPIC_API_KEY` before starting the backend and the copilot
 will phrase engine output through Claude. Without it the copilot still answers
