@@ -8,16 +8,19 @@ setu360.exe
 # ---------- Node / Next.js ----------
 node_modules/
 .next/
+.vercel/
 out/
 build/
 next-env.d.ts
 *.tsbuildinfo
 
 # ---------- Environment ----------
-# .env.example is committed; real env files are not.
+# .env.example and .env.production are committed (no secrets, just references)
+# Real env files with secrets are not committed
 .env
 .env.local
 .env.*.local
+!.env.production
 
 # ---------- LaTeX build artefacts ----------
 # The compiled PDF is committed deliberately: it is the Round 2 deliverable.

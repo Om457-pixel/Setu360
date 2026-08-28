@@ -25,8 +25,12 @@ cd backend && go run .          # PowerShell: $env:PORT=8787; go run .
 cd frontend && npm install && npm run dev
 ```
 
-Then open <http://localhost:3000>. The Round 2 submission document is
+**Live application:** <https://frontend-ashen-two-29.vercel.app>
+
+The Round 2 submission document is
 [`docs/Setu360-Prototype-Documentation.pdf`](docs/Setu360-Prototype-Documentation.pdf).
+
+**🚀 Production deployment** — The public Next.js site and proxied Go API run on Vercel under one user-facing URL.
 
 India does not lack municipal performance data. EoLI, MPI, Swachh Survekshan and
 the SDG Urban Index all exist — as separate, periodic, static reports that cannot
