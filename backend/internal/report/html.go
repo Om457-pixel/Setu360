@@ -48,12 +48,19 @@ var briefTemplate = template.Must(template.New("brief").Funcs(template.FuncMap{
   td .s, .s { font-size: 8.5pt; color: #5b6472; }
   footer { margin-top: 26px; border-top: 1px solid #d9e2e6; padding-top: 10px; font-size: 8pt; color: #5b6472; }
   .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8pt; word-break: break-all; }
-  @media print { .noprint { display: none; } .sheet { padding: 0; } }
+  @media print { .noprint, .actionbar { display: none; } .sheet { padding: 0; } }
   .noprint { margin: 14px 0 0; }
-  .noprint button { background: #0f766e; color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; font-size: 10pt; cursor: pointer; }
+  .noprint button, .actionbar button { background: #0f766e; color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; font-size: 10pt; cursor: pointer; }
+  /* Keep the export action in view; officials should not have to scroll for it. */
+  .actionbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #f6f8fc; border-bottom: 1px solid #d9e2e6; padding: 10px 26px; font-size: 9.5pt; color: #5b6472; }
+  .actionbar strong { color: #14181f; }
 </style>
 </head>
 <body>
+<div class="actionbar">
+  <span><strong>{{.Municipality}}</strong> · policy brief {{.Year}} · A4, ready to file</span>
+  <button onclick="window.print()">Download as PDF</button>
+</div>
 <div class="sheet">
   <header>
     <div>

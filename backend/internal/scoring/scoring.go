@@ -47,8 +47,14 @@ type IndicatorScore struct {
 	CohortMedianRaw  float64          `json:"cohortMedianRaw"`
 	CohortPercentile float64          `json:"cohortPercentile"`
 	YoYDelta         float64          `json:"yoyDelta"`
-	TargetRef        float64          `json:"targetRef"`
-	Applicable       bool             `json:"applicable"`
+	// Goalposts travel with the score so a client can recompute normalisation
+	// itself — the scenario planner reproduces the maths instead of guessing.
+	WorstRef  float64 `json:"worstRef"`
+	TargetRef float64 `json:"targetRef"`
+	// Volatility is the plausible single-cycle movement in raw units. The
+	// anomaly screen flags anything beyond it, so plans should respect it.
+	Volatility float64 `json:"volatility"`
+	Applicable bool    `json:"applicable"`
 }
 
 // SectorScore aggregates indicators into a vertical.
@@ -283,7 +289,8 @@ func Assess(munID string, year int) (Assessment, bool) {
 				RawValue: obs.Value, Score: round1(score),
 				Weight: round3(w), GlobalWeight: round3(globalW),
 				PointsLost: round1(pointsLost), Provenance: obs.Provenance,
-				TargetRef: ind.TargetRef, Applicable: true,
+				WorstRef: ind.WorstRef, TargetRef: ind.TargetRef,
+				Volatility: ind.Volatility, Applicable: true,
 				ProxySource: data.ProxySources(m.ID, ind.Code),
 			}
 			is.CohortMedianRaw = round2(median(rawValues(peers, ind.Code, year)))
