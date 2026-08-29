@@ -25,7 +25,7 @@ cd backend && go run .          # PowerShell: $env:PORT=8787; go run .
 cd frontend && npm install && npm run dev
 ```
 
-**Live application:** <https://frontend-ashen-two-29.vercel.app>
+**Live application:** <frontend-pruthviraj4.vercel.app>
 
 The Round 2 submission document is
 [`docs/Setu360-Prototype-Documentation.pdf`](docs/Setu360-Prototype-Documentation.pdf).
