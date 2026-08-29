@@ -1,0 +1,12 @@
+services:
+  # Backend API Service
+  - type: web
+    name: setu360-backend
+    runtime: go
+    buildCommand: cd backend && go build -o bin/setu360-api
+    startCommand: ./backend/bin/setu360-api
+    envVars:
+      - key: PORT
+        value: 8080
+    healthCheckPath: /api/health
+    plan: free
