@@ -1,0 +1,6 @@
+.vercel
+
+# Private environment values (session secret, account hashes)
+.env.local
+.env.*.local
+.env*
