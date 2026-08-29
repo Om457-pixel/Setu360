@@ -12,6 +12,7 @@ import {
   CircleHelp,
   GaugeCircle,
   GitCompareArrows,
+  Landmark,
   LayoutDashboard,
   Map as MapIcon,
   Menu,
@@ -29,6 +30,7 @@ const nav = [
   { href: "/funds", label: "Fund to Outcome", icon: Banknote },
   { href: "/map", label: "Geo Visualization", icon: MapIcon },
   { href: "/integrity", label: "Data Integrity", icon: BadgeCheck },
+  { href: "/govdata", label: "Government Data", icon: Landmark },
   { href: "/copilot", label: "Policy Copilot", icon: MessageSquare, tag: "AI" },
 ];
 
@@ -229,8 +231,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <span className="font-semibold text-bright">Team VisionX</span>
             </p>
             <p className="max-w-[640px] text-[10.5px] leading-relaxed text-dim-3">
+              <span className="font-semibold text-dim-2">Modelled data.</span>{" "}
               Indicator values are calibrated to published national ranges for
               demonstration and are not transcribed from the official indices.
+              Verified government figures, with sources, are on the{" "}
+              <Link href="/govdata" className="underline hover:text-brand-3">
+                Government Data
+              </Link>{" "}
+              page.
             </p>
           </div>
         </footer>

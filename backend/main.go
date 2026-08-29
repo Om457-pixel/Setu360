@@ -17,6 +17,9 @@ import (
 )
 
 func main() {
+	// Must run before anything reads configuration.
+	loadEnvFile()
+
 	app := httpapi.New()
 	port := os.Getenv("PORT")
 	if port == "" {

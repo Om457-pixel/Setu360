@@ -49,6 +49,7 @@ func New() *fiber.App {
 			"observations": len(st.Observations),
 			"years":        []int{data.FirstYear, data.LastYear},
 			"llmCopilot":   copilot.LLMEnabled(),
+			"officialData": data.GovCoverageSummary(),
 		})
 	})
 
@@ -65,6 +66,17 @@ func New() *fiber.App {
 	api.Get("/anomalies", handleAnomalies)
 	api.Get("/funds", func(c *fiber.Ctx) error { return c.JSON(funds.Analyse()) })
 	api.Get("/geojson", handleGeoJSON)
+	// Official government dataset overlay. Order matters: the literal route must
+	// be registered before the :id parameter route.
+	api.Get("/govdata", handleGovData)
+	api.Get("/govdata/comparison", handleGovComparison)
+	api.Get("/govdata/cross-check", handleGovCrossCheck)
+	api.Get("/govdata/:id", handleGovDataForULB)
+	// Live data.gov.in connector. Falls back to the embedded dataset on failure.
+	api.Get("/govapi/status", handleGovAPIStatus)
+	api.Get("/govapi/probe", handleGovAPIProbe)
+	api.Get("/govapi/fetch", handleGovAPIFetch)
+	api.Post("/govapi/refresh", handleGovAPIRefresh)
 	api.Get("/integrity/submissions", handleSubmissions)
 	api.Get("/integrity/stats", func(c *fiber.Ctx) error { return c.JSON(integrity.Stats()) })
 	api.Post("/integrity/verify", handleVerify)

@@ -11,6 +11,7 @@ import {
   CalendarDays,
   Droplets,
   FileText,
+  FlaskConical,
   GitCompareArrows,
   GraduationCap,
   HeartPulse,
@@ -64,9 +65,51 @@ const sectorChip: Record<string, ChipTone> = {
   governance: "green",
 };
 
+/* Verified government comparison: published figures only, no modelled values. */
+interface GovCell {
+  value: number;
+  year: number;
+  prevValue?: number;
+  prevYear?: number;
+  improved?: boolean;
+  delta?: number;
+  unit: string;
+  source: string;
+  sourceUrl: string;
+}
+
+interface GovComparison {
+  metric: string;
+  department: string;
+  departments: { code: string; name: string; sector: string; records: number }[];
+  datasets: {
+    key: string;
+    label: string;
+    lowerIsBetter: boolean;
+    department: string;
+    departmentName: string;
+  }[];
+  rows: {
+    municipalityId: string;
+    name: string;
+    shortName: string;
+    district: string;
+    population: number;
+    popTier: string;
+    cells: Record<string, GovCell>;
+    recorded: number;
+  }[];
+  ulbsWith: number;
+  ulbsTotal: number;
+}
+
 export default function DashboardPage() {
   const { data: ov, error, loading } = useApi<Overview>("/overview");
   const { data: trend } = useApi<StateTrend>("/state-trend");
+  const [govDept, setGovDept] = useState("");
+  const { data: govCmp } = useApi<GovComparison>(
+    `/govdata/comparison${govDept ? `?department=${govDept}` : ""}`,
+  );
   const { data: geo } = useApi<GeoResponse>("/geojson");
   const { data: focus } = useApi<Detail>("/municipalities/mh-csmc");
   const [sector, setSector] = useState("");
@@ -116,6 +159,131 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* ---------------- provenance disclosure ----------------
+          Scores below are computed from modelled indicator values, not
+          transcribed from the official indices. Stating that on the page rather
+          than only in the footer, so a score is never mistaken for an official
+          figure. Verified government figures live on /govdata. */}
+      <div className="fade-up flex flex-wrap items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+        <FlaskConical size={16} className="mt-0.5 flex-none text-amber-700" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[12.5px] font-bold text-amber-900">
+            Modelled data — not official figures
+          </p>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-amber-900/80">
+            Indicator values on this dashboard are modelled, calibrated to published
+            national ranges to demonstrate the scoring method. They are not
+            transcribed from Swachh Survekshan, the Ease of Living Index or any
+            other official index. ULB names and populations are Census 2011.
+          </p>
+        </div>
+        <Link href="/govdata" className="btn btn-line btn-sm flex-none">
+          <Landmark size={13} /> View verified data
+        </Link>
+      </div>
+
+      {/* ---------------- verified government comparison ----------------
+          Real published figures only. Sits above the modelled scorecards so the
+          distinction is obvious at a glance. */}
+      {govCmp && govCmp.rows.length > 0 && (
+        <Card
+          title="Official government rankings — verified"
+          subtitle={`Published figures for ${govCmp.ulbsWith} of ${govCmp.ulbsTotal} pilot ULBs, drawn from ${govCmp.datasets.length} national indices. Lower rank is better. Every number here is government-published and carries a source.`}
+          right={
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={govDept}
+                onChange={(e) => setGovDept(e.target.value)}
+                className="field"
+                aria-label="Filter by publishing department"
+              >
+                <option value="">All departments</option>
+                {(govCmp.departments ?? []).map((d) => (
+                  <option key={d.code} value={d.code}>
+                    {d.name} ({d.records})
+                  </option>
+                ))}
+              </select>
+              <Badge tone="text-emerald-700 border-emerald-200 bg-emerald-50">
+                <BadgeCheck size={11} /> verified data
+              </Badge>
+              <Link href="/govdata" className="btn btn-line btn-sm">
+                Sources <ArrowRight size={12} />
+              </Link>
+            </div>
+          }
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr>
+                  <Th>Municipality</Th>
+                  {govCmp.datasets.map((d) => (
+                    <Th key={d.key} className="text-center">
+                      {d.label}
+                      <span className="mt-0.5 block font-normal normal-case tracking-normal text-dim-3">
+                        {d.department.toUpperCase()}
+                      </span>
+                    </Th>
+                  ))}
+                  <Th className="text-right">Indices</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {govCmp.rows.map((r) => (
+                  <tr key={r.municipalityId} className="hover:bg-panel">
+                    <Td>
+                      <Link
+                        href={`/ulb/${r.municipalityId}`}
+                        className="font-semibold text-bright hover:text-brand-3"
+                      >
+                        {r.shortName}
+                      </Link>
+                      <p className="text-[10.5px] text-dim-3">{r.popTier}</p>
+                    </Td>
+                    {govCmp.datasets.map((d) => {
+                      const cell = r.cells[d.key];
+                      if (!cell)
+                        return (
+                          <Td key={d.key} className="text-center text-dim-3">
+                            —
+                          </Td>
+                        );
+                      return (
+                        <Td key={d.key} className="text-center">
+                          <span className="text-[15px] font-bold text-text">
+                            #{cell.value}
+                          </span>
+                          <p className="text-[10px] text-dim-3">{cell.year}</p>
+                          {cell.delta !== undefined && cell.delta !== 0 && (
+                            <p
+                              className={`text-[10.5px] font-semibold ${
+                                cell.improved ? "text-emerald-600" : "text-rose-600"
+                              }`}
+                            >
+                              {cell.improved ? "▲" : "▼"} {Math.abs(cell.delta)} from{" "}
+                              {cell.prevYear}
+                            </p>
+                          )}
+                        </Td>
+                      );
+                    })}
+                    <Td className="text-right font-semibold text-dim">{r.recorded}</Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-dim-3">
+            Sources: Swachh Survekshan (MoHUA), Swachh Vayu Survekshan (MoEFCC),
+            Ease of Living Index and Municipal Performance Index (MoHUA). The 2016-17
+            Swachh Survekshan ranks were retrieved from the data.gov.in open API; the
+            rest are transcribed from ministry announcements. Stored in{" "}
+            <code className="font-mono">official_results.csv</code>.
+          </p>
+        </Card>
+      )}
 
       {/* ---------------- KPI row ---------------- */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -279,7 +447,11 @@ export default function DashboardPage() {
 
         <Card
           title="AI benchmarking insight"
-          right={<Badge tone="text-brand-3 border-brand/25 bg-brand/10">Live</Badge>}
+          right={
+            <Badge tone="text-dim border-line-2 bg-panel" title="Computed locally from modelled indicator values">
+              computed
+            </Badge>
+          }
         >
           {focus ? (
             <>

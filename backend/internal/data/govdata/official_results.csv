@@ -1,0 +1,73 @@
+# Setu360 — official government dataset extract
+#
+# Every row here is a real, published government figure with a citable source.
+# Nothing in this file is generated or estimated. If a value cannot be sourced,
+# it is left out rather than filled in.
+#
+# Format:
+#   ulb_id      matches model.Municipality.ID in definitions.go
+#   dataset     logical grouping (swachh_survekshan, census, ...)
+#   year        survey/reference year (the cycle the figure belongs to)
+#   metric      metric key within the dataset
+#   value       numeric value
+#   unit        unit of the value
+#   source      human-readable citation
+#   source_url  public URL for verification
+#
+# To extend: add rows. No Go code changes required.
+#
+ulb_id,dataset,year,metric,value,unit,source,source_url
+# ---- Swachh Survekshan 2024-25 (announced 17 July 2025), million-plus category ----
+mh-nmmc,swachh_survekshan,2025,national_rank,3,rank,Swachh Survekshan 2024-25 (Super Swachh League),https://timesofindia.indiatimes.com/city/mumbai/navi-mumbai-secures-third-cleanest-indian-city-tag-in-swachh-survekshan-2024-25-bags-super-swachh-league-honour/articleshow/122673386.cms
+mh-pcmc,swachh_survekshan,2025,national_rank,7,rank,Swachh Survekshan 2024-25,https://timesofindia.indiatimes.com/city/nagpur/nagpur-ranks-27th-among-million-plus-44-cities-in-swachh-survekshan-2024/articleshow/122674533.cms
+mh-pmc,swachh_survekshan,2025,national_rank,8,rank,Swachh Survekshan 2024-25,https://indianexpress.com/article/cities/pune/swachh-survekshan-pune-ranking-8th-spot-10133477/
+mh-tmc,swachh_survekshan,2025,national_rank,15,rank,Swachh Survekshan 2024-25,https://timesofindia.indiatimes.com/city/nagpur/nagpur-ranks-27th-among-million-plus-44-cities-in-swachh-survekshan-2024/articleshow/122674533.cms
+mh-nmc-nashik,swachh_survekshan,2025,national_rank,22,rank,Swachh Survekshan 2024-25,https://timesofindia.indiatimes.com/city/nagpur/nagpur-ranks-27th-among-million-plus-44-cities-in-swachh-survekshan-2024/articleshow/122674533.cms
+mh-nmc-nagpur,swachh_survekshan,2025,national_rank,27,rank,Swachh Survekshan 2024-25,https://timesofindia.indiatimes.com/city/nagpur/swachh-survekshan-2024-25-nagpur-ranked-27th-among-million-plus-cities/articleshow/122623332.cms
+mh-nmc-nagpur,swachh_survekshan,2025,total_score,9328,points,Swachh Survekshan 2024-25,https://timesofindia.indiatimes.com/city/nagpur/swachh-survekshan-2024-25-nagpur-ranked-27th-among-million-plus-cities/articleshow/122623332.cms
+# ---- Swachh Survekshan 2023-24 (prior cycle, for movement) ----
+mh-pmc,swachh_survekshan,2024,national_rank,10,rank,Swachh Survekshan 2023-24,https://indianexpress.com/article/cities/pune/swachh-survekshan-pune-ranking-8th-spot-10133477/
+# ---- Census 2011 (population; already mirrored in definitions.go) ----
+mh-mcgm,census,2011,population,12442373,persons,Census of India 2011,https://censusindia.gov.in/
+mh-pmc,census,2011,population,3124458,persons,Census of India 2011,https://censusindia.gov.in/
+mh-nmc-nagpur,census,2011,population,2405421,persons,Census of India 2011,https://censusindia.gov.in/
+mh-tmc,census,2011,population,1818872,persons,Census of India 2011,https://censusindia.gov.in/
+mh-pcmc,census,2011,population,1729359,persons,Census of India 2011,https://censusindia.gov.in/
+mh-nmc-nashik,census,2011,population,1486053,persons,Census of India 2011,https://censusindia.gov.in/
+mh-csmc,census,2011,population,1175116,persons,Census of India 2011,https://censusindia.gov.in/
+mh-nmmc,census,2011,population,1119477,persons,Census of India 2011,https://censusindia.gov.in/
+# ---- Swachh Vayu Survekshan (MoEFCC air-quality ranking, million-plus category) ----
+# Context metric: not an input to any Setu360 indicator, shown as an additional
+# independent government signal for these ULBs.
+mh-nmc-nashik,swachh_vayu_survekshan,2025,national_rank,16,rank,Swachh Vayu Survekshan 2025 (MoEFCC),https://timesofindia.indiatimes.com/city/nashik/nashik-city-rises-to-16th-position-in-swachh-vayu-survekshan-2025/articleshow/123793454.cms
+mh-nmc-nashik,swachh_vayu_survekshan,2024,national_rank,19,rank,Swachh Vayu Survekshan 2024 (MoEFCC),https://timesofindia.indiatimes.com/city/nashik/nashik-city-rises-to-16th-position-in-swachh-vayu-survekshan-2025/articleshow/123793454.cms
+mh-pmc,swachh_vayu_survekshan,2025,national_rank,10,rank,Swachh Vayu Survekshan 2025 (MoEFCC),https://indianexpress.com/article/cities/pune/pune-ranks-tenth-national-air-quality-rankings-10240284/lite/
+# ---- Ease of Living Index 2020 (MoHUA), Million+ category ----
+# Full published order: 1 Bengaluru, 2 Pune, 3 Ahmedabad, 4 Chennai, 5 Surat,
+# 6 Navi Mumbai, 7 Coimbatore, 8 Vadodara, 9 Indore, 10 Greater Mumbai.
+# EoLI is a composite covering quality of life (education, health, water supply,
+# mobility), economic ability and sustainability. Only the overall rank is
+# published in accessible form; pillar-level scores sit in the report PDF.
+mh-pmc,ease_of_living_index,2020,national_rank,2,rank,Ease of Living Index 2020 (MoHUA) Million+ category,https://www.livemint.com/news/india/ease-of-living-index-2020-bengaluru-tops-list-pune-second-ahmedabad-ranked-third-full-list-11614844555278.html
+mh-nmmc,ease_of_living_index,2020,national_rank,6,rank,Ease of Living Index 2020 (MoHUA) Million+ category,https://www.livemint.com/news/india/ease-of-living-index-2020-bengaluru-tops-list-pune-second-ahmedabad-ranked-third-full-list-11614844555278.html
+mh-mcgm,ease_of_living_index,2020,national_rank,10,rank,Ease of Living Index 2020 (MoHUA) Million+ category,https://www.livemint.com/news/india/ease-of-living-index-2020-bengaluru-tops-list-pune-second-ahmedabad-ranked-third-full-list-11614844555278.html
+# ---- Municipal Performance Index 2020 (MoHUA) ----
+# Covers service delivery, finance, planning, technology and governance.
+mh-mcgm,municipal_performance_index,2020,national_rank,8,rank,Municipal Performance Index 2020 (MoHUA),https://timesofindia.indiatimes.com/city/mumbai/unease-of-living-in-mumbai-shows-up-in-natl-ranking/articleshow/81338717.cms
+mh-nmmc,municipal_performance_index,2020,national_rank,11,rank,Municipal Performance Index 2020 (MoHUA),https://timesofindia.indiatimes.com/city/mumbai/unease-of-living-in-mumbai-shows-up-in-natl-ranking/articleshow/81338717.cms
+mh-tmc,municipal_performance_index,2020,national_rank,25,rank,Municipal Performance Index 2020 (MoHUA),https://timesofindia.indiatimes.com/city/mumbai/unease-of-living-in-mumbai-shows-up-in-natl-ranking/articleshow/81338717.cms
+# ---- Ease of Living Index 2018 (MoHUA), published component scores ----
+mh-nmc-nashik,ease_of_living_index,2018,overall_score,44.79,score /100,Ease of Living Index 2018 (MoHUA),https://timesofindia.indiatimes.com/city/nashik/good-governance-helps-pull-up-citys-ranking-in-country/articleshow/65391814.cms
+mh-nmc-nashik,ease_of_living_index,2018,governance_score,12.23,points,Ease of Living Index 2018 (MoHUA),https://timesofindia.indiatimes.com/city/nashik/good-governance-helps-pull-up-citys-ranking-in-country/articleshow/65391814.cms
+mh-nmmc,ease_of_living_index,2018,governance_score,16.7,points,Ease of Living Index 2018 (MoHUA) highest governance score,https://timesofindia.indiatimes.com/city/nashik/good-governance-helps-pull-up-citys-ranking-in-country/articleshow/65391814.cms
+# ---- Swachh Survekshan 2016-17 — retrieved from the data.gov.in OPEN API ----
+# PRIMARY SOURCE. Unlike the rows above (transcribed from news coverage of
+# ministry announcements), these were pulled directly from India's Open
+# Government Data platform:
+#   GET https://api.data.gov.in/resource/sgcjv2w3mbk4r2skkbph5nn0tinky6sj
+#   Dataset: "Swachh Sarvekshan Rank 2016-17"  (25 cities, fields: city, state,
+#   swachh_sarvekshan_rank).  Verified HTTP 200.
+# Maharashtra cities present in that dataset: Navi Mumbai (8), Pune (13).
+# National top 5 for context: 1 Indore, 2 Bhopal, 3 Visakhapatnam, 4 Surat, 5 Mysore.
+mh-nmmc,swachh_survekshan,2017,national_rank,8,rank,Swachh Sarvekshan Rank 2016-17 (data.gov.in open API),https://api.data.gov.in/resource/sgcjv2w3mbk4r2skkbph5nn0tinky6sj
+mh-pmc,swachh_survekshan,2017,national_rank,13,rank,Swachh Sarvekshan Rank 2016-17 (data.gov.in open API),https://api.data.gov.in/resource/sgcjv2w3mbk4r2skkbph5nn0tinky6sj
