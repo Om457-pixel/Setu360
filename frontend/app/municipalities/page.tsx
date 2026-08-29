@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, FileText, Search } from "lucide-react";
 import { API_BASE, useApi, type LeaderboardRow, type Overview } from "@/lib/api";
 import { Badge, Card, ErrorBox, Loading, Meter, PageHead, Td, Th } from "@/components/ui";
@@ -12,6 +12,20 @@ export default function MunicipalitiesPage() {
   const [tier, setTier] = useState("");
   const [sector, setSector] = useState("");
   const [q, setQ] = useState("");
+  const [seeded, setSeeded] = useState(false);
+
+  // Dashboard sector tiles and the header search land here with query params.
+  useEffect(() => {
+    if (seeded || !ov) return;
+    const params = new URLSearchParams(window.location.search);
+    const requestedSector = params.get("sector");
+    const requestedQuery = params.get("q");
+    if (requestedSector && ov.sectors.some((s) => s.code === requestedSector)) {
+      setSector(requestedSector);
+    }
+    if (requestedQuery) setQ(requestedQuery);
+    setSeeded(true);
+  }, [ov, seeded]);
 
   const lbPath = useMemo(() => {
     const p = new URLSearchParams();

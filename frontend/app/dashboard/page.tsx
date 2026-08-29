@@ -114,6 +114,9 @@ export default function DashboardPage() {
           <Link href="/compare" className="btn btn-line btn-sm">
             <SlidersHorizontal size={13} /> Compare
           </Link>
+          <Link href="/upload" className="btn btn-accent btn-sm">
+            <Upload size={13} /> Upload
+          </Link>
         </div>
       </div>
 
@@ -125,6 +128,8 @@ export default function DashboardPage() {
           chip={<Building2 size={19} />}
           chipTone="blue"
           sub={`${ov.cohorts.length} population-tier cohorts`}
+          href="/municipalities"
+          hint="View all ULBs"
         />
         <Stat
           label="Median overall score"
@@ -132,6 +137,8 @@ export default function DashboardPage() {
           chip={<TrendingUp size={19} />}
           chipTone="green"
           sub={`out of 100 across ${ov.ulbCount} ULBs`}
+          href="/compare"
+          hint="Benchmark ULBs"
         />
         <Stat
           label="Top performer"
@@ -140,6 +147,8 @@ export default function DashboardPage() {
           chip={<Trophy size={19} />}
           chipTone="amber"
           sub={`Overall score ${ov.leader.score.toFixed(1)}`}
+          href={`/ulb/${ov.leader.municipality.id}`}
+          hint="Open scorecard"
         />
         <Stat
           label="Areas needing attention"
@@ -147,6 +156,8 @@ export default function DashboardPage() {
           chip={<AlertTriangle size={19} />}
           chipTone="red"
           sub={`${ov.earlyWarnings} early warnings · ${ov.anomalies.total} integrity flags`}
+          href="/alerts"
+          hint="Review alerts"
         />
       </div>
 
@@ -160,7 +171,12 @@ export default function DashboardPage() {
             {ov.sectors.map((s) => {
               const d = s.stateMedian - s.prevMedian;
               return (
-                <div key={s.code} className="rounded-xl border border-line p-3">
+                <Link
+                  key={s.code}
+                  href={`/municipalities?sector=${s.code}`}
+                  aria-label={`Rank municipalities by ${s.name}`}
+                  className="block rounded-xl border border-line p-3 transition hover:border-brand/40 hover:bg-brand/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                >
                   <Chip tone={sectorChip[s.code] ?? "blue"} size={34}>
                     {sectorIcon[s.code]}
                   </Chip>
@@ -178,7 +194,7 @@ export default function DashboardPage() {
                   >
                     {delta(d)} vs {ov.year - 1}
                   </p>
-                </div>
+                </Link>
               );
             })}
           </div>
@@ -405,7 +421,7 @@ export default function DashboardPage() {
             {
               t: "Review alerts",
               s: `${attention} open`,
-              href: "/integrity",
+              href: "/alerts",
               icon: <AlertTriangle size={17} />,
               tone: "red" as ChipTone,
             },

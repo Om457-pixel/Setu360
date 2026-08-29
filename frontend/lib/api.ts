@@ -43,7 +43,11 @@ export interface IndicatorScore {
   cohortMedianRaw: number;
   cohortPercentile: number;
   yoyDelta: number;
+  /** Goalpost band: worstRef scores 0, targetRef scores 100. */
+  worstRef: number;
   targetRef: number;
+  /** Plausible single-cycle movement in raw units; the anomaly screen flags more. */
+  volatility: number;
 }
 
 export interface SectorScore {

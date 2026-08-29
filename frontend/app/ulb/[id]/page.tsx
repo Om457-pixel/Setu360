@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, EyeOff, FileText, KeyRound, ShieldAlert } from "lucide-react";
+import {
+  ArrowLeft,
+  EyeOff,
+  FileText,
+  KeyRound,
+  ShieldAlert,
+  SlidersHorizontal,
+} from "lucide-react";
 import {
   API_BASE,
   useApi,
@@ -98,6 +105,9 @@ export default function UlbPage() {
           >
             <FileText size={15} /> Generate policy brief
           </a>
+          <Link href={`/plan?ulb=${m.id}`} className="btn btn-line">
+            <SlidersHorizontal size={15} /> Plan improvements
+          </Link>
           <Link href={`/compare?ids=${m.id}`} className="btn btn-line">
             Compare with peers
           </Link>

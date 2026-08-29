@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
+  AlertTriangle,
   BadgeCheck,
   Banknote,
   Building2,
@@ -13,23 +14,32 @@ import {
   GaugeCircle,
   GitCompareArrows,
   LayoutDashboard,
+  LogIn,
+  LogOut,
   Map as MapIcon,
   Menu,
   MessageSquare,
   Search,
+  SlidersHorizontal,
   Sparkles,
   TrendingUp,
+  Upload,
 } from "lucide-react";
+import { useApi, type Overview } from "@/lib/api";
+import type { Permissions } from "@/lib/auth/roles";
 import CookieNotice from "./CookieNotice";
 
 const nav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/municipalities", label: "Municipalities", icon: Building2 },
   { href: "/compare", label: "Comparative Analytics", icon: GitCompareArrows },
+  { href: "/plan", label: "Scenario Planner", icon: SlidersHorizontal, tag: "NEW" },
   { href: "/funds", label: "Fund to Outcome", icon: Banknote },
   { href: "/map", label: "Geo Visualization", icon: MapIcon },
   { href: "/integrity", label: "Data Integrity", icon: BadgeCheck },
+  { href: "/alerts", label: "Alerts", icon: AlertTriangle },
   { href: "/copilot", label: "Policy Copilot", icon: MessageSquare, tag: "AI" },
+  { href: "/upload", label: "Data Upload", icon: Upload, tag: "NEW" },
 ];
 
 export function Wordmark({
@@ -87,9 +97,81 @@ export function Wordmark({
   );
 }
 
+interface SessionInfo {
+  authConfigured: boolean;
+  authenticated: boolean;
+  user: {
+    username: string;
+    displayName: string;
+    role: string;
+    municipalityId?: string;
+  } | null;
+  permissions: Permissions | null;
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "SS";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [session, setSession] = useState<SessionInfo | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((response) => response.json() as Promise<SessionInfo>)
+      .then((info) => {
+        if (live) setSession(info);
+      })
+      .catch(() => {
+        if (live) setSession(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [path]);
+
+  const signOut = async () => {
+    setAccountOpen(false);
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    setSession((current) =>
+      current ? { ...current, authenticated: false, user: null } : current,
+    );
+    router.replace("/login");
+    router.refresh();
+  };
+  // The bell badge should match the dashboard's "areas needing attention" count.
+  const { data: overview } = useApi<Overview>("/overview");
+  const openAlerts = overview
+    ? overview.earlyWarnings + overview.anomalies.total
+    : null;
+
+  const runSearch = (event: React.FormEvent) => {
+    event.preventDefault();
+    const needle = query.trim();
+    router.push(needle ? `/municipalities?q=${encodeURIComponent(needle)}` : "/municipalities");
+  };
+
+  // The sign-in screen owns the full viewport, without the workspace chrome.
+  if (path === "/login") return <>{children}</>;
+
+  const user = session?.user ?? null;
+  const permissions = session?.permissions ?? null;
+  const showSignIn = session?.authConfigured === true && !session.authenticated;
+  // Hide what the account cannot open; the middleware enforces the same rules.
+  const visibleNav = nav.filter((item) => {
+    if (item.href === "/upload") return permissions === null || permissions.canUpload;
+    return true;
+  });
+  const scopeId = permissions?.scopeMunicipalityId;
 
   return (
     <div className="min-h-screen">
@@ -106,7 +188,20 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-          {nav.map(({ href, label, icon: Icon, tag }) => {
+          {scopeId && (
+            <Link
+              href={`/ulb/${scopeId}`}
+              onClick={() => setOpen(false)}
+              className={`nav-item ${path === `/ulb/${scopeId}` ? "nav-item-active" : ""}`}
+            >
+              <Building2 size={17} strokeWidth={1.8} className="flex-none" />
+              <span className="flex-1 truncate">My ULB</span>
+              <span className="rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white">
+                SCOPE
+              </span>
+            </Link>
+          )}
+          {visibleNav.map(({ href, label, icon: Icon, tag }) => {
             const active = path === href || path.startsWith(`${href}/`);
             return (
               <Link
@@ -171,50 +266,123 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <Menu size={19} />
             </button>
 
-            <div className="relative mx-auto hidden w-full max-w-[420px] sm:block">
+            <form
+              role="search"
+              onSubmit={runSearch}
+              className="relative mx-auto hidden w-full max-w-[420px] sm:block"
+            >
               <Search
                 size={14}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim-3"
               />
               <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
                 className="search"
-                placeholder="Search municipalities, KPIs..."
-                aria-label="Search"
+                placeholder="Search municipalities, districts..."
+                aria-label="Search municipalities"
               />
-            </div>
+              <button type="submit" className="sr-only">
+                Search
+              </button>
+            </form>
 
             <div className="ml-auto flex items-center gap-1.5">
               <Link
-                href="/integrity"
-                aria-label="Alerts"
+                href="/alerts"
+                aria-label={
+                  openAlerts === null ? "Alerts" : `Alerts, ${openAlerts} open`
+                }
+                title="Areas needing attention"
                 className="relative grid h-9 w-9 place-items-center rounded-lg text-dim transition hover:bg-panel hover:text-bright"
               >
                 <GaugeCircle size={18} />
-                <span className="absolute right-1.5 top-1.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-rose-500 text-[8px] font-bold text-white">
-                  4
-                </span>
+                {openAlerts !== null && openAlerts > 0 && (
+                  <span className="absolute -right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[8px] font-bold text-white">
+                    {openAlerts > 99 ? "99+" : openAlerts}
+                  </span>
+                )}
               </Link>
-              <a
-                href="https://github.com"
-                onClick={(e) => e.preventDefault()}
-                aria-label="Help"
+              <Link
+                href="/copilot"
+                aria-label="Help and guidance"
+                title="Ask the policy copilot"
                 className="hidden h-9 w-9 place-items-center rounded-lg text-dim transition hover:bg-panel hover:text-bright sm:grid"
               >
                 <CircleHelp size={18} />
-              </a>
+              </Link>
 
-              <div className="ml-1 flex items-center gap-2.5 border-l border-line pl-3">
-                <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand text-[12px] font-bold text-white">
-                  VX
-                </span>
-                <span className="hidden leading-tight sm:block">
-                  <span className="block text-[12.5px] font-semibold text-bright">
-                    Team VisionX
-                  </span>
-                  <span className="block text-[10.5px] text-dim-2">State Administrator</span>
-                </span>
-                <ChevronDown size={15} className="hidden text-dim-3 sm:block" />
-              </div>
+              {showSignIn ? (
+                <Link href="/login" className="btn btn-accent btn-sm ml-1">
+                  <LogIn size={13} /> Sign in
+                </Link>
+              ) : (
+                <div className="relative ml-1 border-l border-line pl-3">
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((value) => !value)}
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-1.5 transition hover:bg-panel"
+                  >
+                    <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand text-[12px] font-bold text-white">
+                      {initials(user?.displayName ?? "Team VisionX")}
+                    </span>
+                    <span className="hidden leading-tight text-left sm:block">
+                      <span className="block text-[12.5px] font-semibold text-bright">
+                        {user?.displayName ?? "Team VisionX"}
+                      </span>
+                      <span className="block text-[10.5px] text-dim-2">
+                        {user?.role ?? "Prototype access"}
+                      </span>
+                    </span>
+                    <ChevronDown size={15} className="hidden text-dim-3 sm:block" />
+                  </button>
+
+                  {accountOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-[calc(100%+6px)] z-40 w-56 rounded-xl border border-line bg-panel-2 p-1.5 shadow-lg"
+                    >
+                      <p className="px-2.5 py-2 text-[10.5px] leading-relaxed text-dim-2">
+                        {user ? (
+                          <>
+                            Signed in as{" "}
+                            <span className="font-mono text-dim">{user.username}</span>
+                            {permissions && (
+                              <span className="mt-1 block text-dim-3">
+                                {permissions.canUpload ? "Can submit evidence" : "Read-only"}
+                                {scopeId ? ` · scoped to ${scopeId}` : " · state-wide"}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          "No session. Sign-in is not configured on this deployment."
+                        )}
+                      </p>
+                      {user ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={signOut}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-rose-600 transition hover:bg-rose-50"
+                        >
+                          <LogOut size={14} /> Sign out
+                        </button>
+                      ) : (
+                        <Link
+                          href="/login"
+                          role="menuitem"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-brand transition hover:bg-brand/5"
+                        >
+                          <LogIn size={14} /> Go to sign-in
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </header>

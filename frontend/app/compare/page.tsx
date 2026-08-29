@@ -37,7 +37,21 @@ interface CompareResponse {
   }[];
 }
 
-const palette = ["#1d6ff2", "#f59e0b", "#a855f7", "#0891b2", "#dc2626", "#65a30d", "#ea580c", "#e879f9"];
+const palette = [
+  "#1d6ff2",
+  "#f59e0b",
+  "#a855f7",
+  "#0891b2",
+  "#dc2626",
+  "#65a30d",
+  "#ea580c",
+  "#e879f9",
+  "#0f766e",
+  "#7c3aed",
+];
+
+/** The /compare endpoint accepts 2 to 10 ULBs. */
+const MAX_COMPARE = 10;
 
 /** useSearchParams needs a Suspense boundary during prerender. */
 export default function ComparePage() {
@@ -98,17 +112,26 @@ function CompareView() {
 
   const toggle = (id: string) =>
     setSelected((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 8 ? prev : [...prev, id],
+      prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : prev.length >= MAX_COMPARE
+          ? prev
+          : [...prev, id],
     );
 
   return (
     <div className="space-y-6">
       <PageHead
         title="Comparative analytics"
-        lede="Pick 2 to 8 ULBs. When they sit in different population tiers the raw scores are not directly comparable, so the peer index is shown alongside every composite."
+        lede="Pick 2 to 10 ULBs. When they sit in different population tiers the raw scores are not directly comparable, so the peer index is shown alongside every composite."
       />
 
-      <Card title="Select urban local bodies" subtitle={`${selected.length} selected`}>
+      <Card
+        title="Select urban local bodies"
+        subtitle={`${selected.length} of ${MAX_COMPARE} selected${
+          selected.length >= MAX_COMPARE ? " — deselect one to swap" : ""
+        }`}
+      >
         <div className="flex flex-wrap gap-2">
           {list.map(({ municipality: m, composite }) => {
             const on = selected.includes(m.id);

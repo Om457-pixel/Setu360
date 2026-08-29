@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { chipTone, provenanceMeta, scoreBand, scoreColor, type ChipTone } from "@/lib/format";
 import type { Provenance } from "@/lib/api";
@@ -62,7 +63,10 @@ export function Card({
   );
 }
 
-/** Stat is the KPI card: tinted icon, label, big value, delta line. */
+/**
+ * Stat is the KPI card: tinted icon, label, big value, delta line.
+ * Passing `href` turns the whole card into a link to the matching detail view.
+ */
 export function Stat({
   label,
   value,
@@ -71,6 +75,8 @@ export function Stat({
   chip,
   chipTone: ct = "blue",
   trend,
+  href,
+  hint,
 }: {
   label: string;
   value: ReactNode;
@@ -79,11 +85,15 @@ export function Stat({
   chip?: ReactNode;
   chipTone?: ChipTone;
   trend?: { value: number; suffix?: string };
+  /** Destination for the whole card. Omit for a static stat. */
+  href?: string;
+  /** Short call to action shown when the card is a link. */
+  hint?: string;
 }) {
-  return (
-    <div className="card flex items-start gap-3.5 p-4">
+  const body = (
+    <>
       {chip && <Chip tone={ct}>{chip}</Chip>}
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-[11.5px] font-medium text-dim-2">{label}</p>
         <p className={`mt-1 text-[26px] font-bold leading-none tracking-tight ${tone}`}>
           {value}
@@ -99,8 +109,26 @@ export function Stat({
           </p>
         )}
         {sub && <p className="mt-1.5 text-[11px] leading-relaxed text-dim-2">{sub}</p>}
+        {href && (
+          <p className="mt-2 flex items-center gap-1 text-[10.5px] font-semibold text-brand">
+            {hint ?? "Open"} <span aria-hidden>&rarr;</span>
+          </p>
+        )}
       </div>
-    </div>
+    </>
+  );
+
+  if (!href) {
+    return <div className="card flex items-start gap-3.5 p-4">{body}</div>;
+  }
+
+  return (
+    <Link
+      href={href}
+      className="card group flex items-start gap-3.5 p-4 transition hover:border-brand/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+    >
+      {body}
+    </Link>
   );
 }
 
