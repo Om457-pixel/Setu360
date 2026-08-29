@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://backend-phi-ashy-41.vercel.app/api/:path*",
+        destination: "https://setu360-backend-pruthviraj4.vercel.app/api/:path*",
       },
     ];
   },
